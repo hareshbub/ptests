@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polit Test</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Inter",sans-serif;}
+
+body{
+  height:100vh;
+  background:linear-gradient(rgba(0,0,0,0.55),rgba(0,0,0,0.55)),
+             url("polit.jpg") center/cover no-repeat;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  position:relative;
+}
+
+/* QUESTION */
+.progress{font-size:14px;opacity:0.75;margin-bottom:10px;}
+.question{font-size:26px;font-weight:600;margin-bottom:20px;max-width:90%;}
+
+/* ANSWERS */
+.answer-btns{display:flex;gap:20px;justify-content:center;}
+.answer-btn{
+  padding:12px 36px;
+  border-radius:999px;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+  background:#fff;
+  color:#000;
+}
+.answer-btn.selected::after{
+  content:"●";
+  display:block;
+  color:#00ff6a;
+  font-size:14px;
+  margin-top:6px;
+}
+
+/* NAV */
+.nav{
+  position:absolute;
+  bottom:60px;
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  padding:0 20px;
+}
+.nav button{
+  padding:12px 30px;
+  border-radius:999px;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+}
+
+/* RESULT */
+.result-box{
+  position:absolute;
+  top:20%;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+}
+.result-text{
+  font-size:40px;
+  font-weight:700;
+  color:#fff;
+  margin-bottom:20px;
+}
+.result-images{
+  display:flex;
+  gap:20px;
+  justify-content:center;
+}
+.result-images img{
+  width:120px;
+}
+
+/* FOOTER */
+.footer{
+  position:absolute;
+  bottom:15px;
+  font-size:12px;
+  opacity:0.7;
+}
+.home-btn{
+  position:absolute;
+  bottom:40px;
+  padding:10px 28px;
+  border-radius:999px;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="question" id="question"></div>
+
+<div class="answer-btns">
+  <button class="answer-btn" id="yesBtn" onclick="answer('yes')">Yes</button>
+  <button class="answer-btn" id="noBtn" onclick="answer('no')">No</button>
+</div>
+
+<div class="nav">
+  <button id="backBtn" onclick="prev()" style="opacity:0.4">Back</button>
+  <button id="nextBtn" onclick="next()">Next</button>
+</div>
+
+<div class="result-box" id="resultBox" style="display:none">
+  <div class="result-text" id="resultText"></div>
+  <div class="result-images" id="resultImages"></div>
+</div>
+
+<button class="home-btn" id="homeBtn" onclick="goHome()" style="display:none">Home</button>
+<div class="footer">part of io groups</div>
+
+<script>
+const questions=[
+ "Do they mock others highly in group settings?",
+ "Do they often try to take dominance in the group?",
+ "Are their words highly influential in the group setting?",
+ "Are they highly hated in the group but not disclosed?",
+ "Does a person attach to the dominant person?",
+ "Do they befriend the dominant one?",
+ "Are they better without the dominant fellow?",
+ "Are they submissive only to the dominant?",
+ "Are they often bullied?",
+ "Do they get exploited?",
+ "Are they repeatedly targeted?",
+ "Do they question this imbalance?"
+];
+
+let current=0;
+let answers=new Array(12).fill(null);
+
+const q=document.getElementById("question");
+const p=document.getElementById("progress");
+const yesBtn=document.getElementById("yesBtn");
+const noBtn=document.getElementById("noBtn");
+
+function render(){
+  q.innerText=questions[current];
+  p.innerText=`Question ${current+1}/12`;
+  document.getElementById("backBtn").style.opacity=current===0?0.4:1;
+  yesBtn.classList.toggle("selected",answers[current]==="yes");
+  noBtn.classList.toggle("selected",answers[current]==="no");
+}
+
+function answer(val){
+  answers[current]=val;
+  next();
+}
+
+function next(){
+  if(answers[current]===null) return;
+  if(current<11){
+    current++;
+    render();
+  }else{
+    calculate();
+  }
+}
+
+function prev(){
+  if(current>0){
+    current--;
+    render();
+  }
+}
+
+function calculate(){
+  let m1=0,m2=0,m3=0;
+  answers.forEach((a,i)=>{
+    if(a==="yes"){
+      if(i<4) m1++;
+      else if(i<8) m2++;
+      else m3++;
+    }
+  });
+
+  let category="COMMON";
+  if(m1>=3) category="JUNKER";
+  else if(m2>=3) category="SUB-JUNKER";
+  else if(m3>=3) category="VICTIM";
+
+  const isOutlier = answers[11]==="yes";
+
+  document.querySelector(".question").style.display="none";
+  document.querySelector(".answer-btns").style.display="none";
+  document.querySelector(".nav").style.display="none";
+  p.style.display="none";
+
+  document.getElementById("resultBox").style.display="block";
+  document.getElementById("homeBtn").style.display="block";
+
+  document.getElementById("resultText").innerText =
+    isOutlier ? `CATEGORY: ${category} + OUTLIER` : `CATEGORY: ${category}`;
+
+  const imgs=document.getElementById("resultImages");
+  imgs.innerHTML=`<img src="${category}.png">`;
+  if(isOutlier) imgs.innerHTML+=`<img src="OUTLIER.png">`;
+}
+
+function goHome(){
+  window.location.href="index.html";
+}
+
+render();
+</script>
+
+</body>
+</html>
